@@ -1,0 +1,62 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: dotnet-ci
+spec:
+  description: Clone a repository and build its .NET project.
+  params:
+    - name: repo-url
+    - name: revision
+    - name: project-directory
+      default: src
+    - name: sdk-image
+      default: mcr.microsoft.com/dotnet/sdk:10.0
+  workspaces:
+    - name: shared-workspace
+  results:
+    - name: source-commit
+      value: $(tasks.fetch-repository.results.commit)
+  tasks:
+    - name: fetch-repository
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: host.k3d.internal:3000/admin/tekton-thirdparty-catalog:git-clone-0.9
+          - name: name
+            value: git-clone
+          - name: kind
+            value: task
+          - name: secret
+            value: gitea-registry
+      params:
+        - name: url
+          value: $(params.repo-url)
+        - name: revision
+          value: $(params.revision)
+      workspaces:
+        - name: output
+          workspace: shared-workspace
+          subPath: source
+    - name: build-dotnet
+      runAfter: [fetch-repository]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: host.k3d.internal:3000/admin/tekton-platform-catalog:0.1.0
+          - name: name
+            value: dotnet-build
+          - name: kind
+            value: task
+          - name: secret
+            value: gitea-registry
+      params:
+        - name: sdk-image
+          value: $(params.sdk-image)
+        - name: project-directory
+          value: $(params.project-directory)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source

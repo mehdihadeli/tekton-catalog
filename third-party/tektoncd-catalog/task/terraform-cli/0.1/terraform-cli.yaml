@@ -1,0 +1,49 @@
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: terraform-cli
+  labels:
+    app.kubernetes.io/version: "0.1"
+  annotations:
+    tekton.dev/pipelines.minVersion: "0.12.1"
+    tekton.dev/categories: CLI
+    tekton.dev/tags: cli
+    tekton.dev/displayName: "terraform cli"
+    tekton.dev/platforms: "linux/amd64"
+    tekton.dev/deprecated: "true"
+spec:
+  description: >-
+    Terraform is an open-source infrastructure as codesoftware tool created by HashiCorp.
+
+    It enables users to define and provision a datacenter infrastructure using a high-level
+    configuration language known as Hashicorp Configuration Language (HCL), or optionally JSON
+
+  workspaces:
+  - name: source
+  params:
+  - name: ARGS
+    description: The terraform cli commands to tun
+    type: array
+    default:
+    - "--help"
+  - name: terraform-secret
+    description: The terraform secret with credentials
+    type: string
+    default: "terraform-creds"
+  steps:
+    - name: init
+      image: quay.io/rcmendes/terraform-cli@sha256:cfb8e04b1f62791758370a748d31affe284dcdc93a91eed232c15a05e39ec1a1 #tag: latest
+      workingDir: $(workspaces.source.path)
+      command: ["/usr/local/bin/terraform"]
+      args:
+        - "init"
+    - name: terraform-cli
+      image: quay.io/rcmendes/terraform-cli@sha256:cfb8e04b1f62791758370a748d31affe284dcdc93a91eed232c15a05e39ec1a1 #tag: latest
+      workingDir: /workspace/source
+      command: ["/usr/local/bin/terraform"]
+      args:
+        - "$(params.ARGS)"
+      envFrom:
+        - secretRef:
+            name: $(params.terraform-secret)
