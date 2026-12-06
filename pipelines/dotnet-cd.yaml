@@ -1,0 +1,214 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: dotnet-cd
+spec:
+  description: >-
+    Continuous delivery for a .NET service. Ports the GitHub Actions dotnet-cd reusable
+    workflow: verifies the image signature, promotes the image digest in the GitOps
+    repository, waits for Argo CD to sync, then runs a smoke test, a k6 load test and an
+    OWASP ZAP baseline scan against the deployed URL.
+  params:
+    - name: app-repo-url
+      type: string
+      description: HTTPS URL of the application repository, used for k6 scripts
+    - name: app-revision
+      type: string
+      default: main
+    - name: image
+      type: string
+      description: Image reference with digest, for example ghcr.io/org/app@sha256:...
+    - name: gitops-repo-url
+      type: string
+      description: HTTPS URL of the GitOps repository, without credentials
+    - name: gitops-branch
+      type: string
+      default: main
+    - name: manifest-path
+      type: string
+      description: Manifest in the GitOps repository that holds the image line
+    - name: argocd-application
+      type: string
+    - name: target-url
+      type: string
+      description: Public URL of the deployed service
+    - name: k6-script-path
+      type: string
+      default: tests/load/smoke.js
+    - name: enable-zap
+      type: string
+      default: "true"
+  workspaces:
+    - name: app-source
+    - name: gitops
+    - name: git-credentials
+      description: Secret with keys username and password for the GitOps repository
+    - name: cosign-pub
+      description: Secret with key cosign.pub
+  tasks:
+    - name: verify-signature
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-verify:0.2.0
+          - name: name
+            value: cosign-verify
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: image
+          value: $(params.image)
+      workspaces:
+        - name: cosign-pub
+          workspace: cosign-pub
+
+    - name: fetch-app-repository
+      runAfter: [verify-signature]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/tektoncd/catalog/upstream/tasks/git-clone:0.9
+          - name: name
+            value: git-clone
+          - name: kind
+            value: task
+      params:
+        - name: url
+          value: $(params.app-repo-url)
+        - name: revision
+          value: $(params.app-revision)
+      workspaces:
+        - name: output
+          workspace: app-source
+
+    - name: fetch-gitops-repository
+      runAfter: [verify-signature]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/tektoncd/catalog/upstream/tasks/git-clone:0.9
+          - name: name
+            value: git-clone
+          - name: kind
+            value: task
+      params:
+        - name: url
+          value: $(params.gitops-repo-url)
+        - name: revision
+          value: $(params.gitops-branch)
+      workspaces:
+        - name: output
+          workspace: gitops
+
+    - name: promote-image
+      runAfter: [fetch-gitops-repository]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/gitops-promote:0.2.0
+          - name: name
+            value: gitops-promote
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: git-url
+          value: $(params.gitops-repo-url)
+        - name: branch
+          value: $(params.gitops-branch)
+        - name: manifest-path
+          value: $(params.manifest-path)
+        - name: image
+          value: $(params.image)
+      workspaces:
+        - name: gitops
+          workspace: gitops
+        - name: git-credentials
+          workspace: git-credentials
+
+    - name: argocd-sync
+      runAfter: [promote-image]
+      taskRef:
+        resolver: git
+        params:
+          - name: url
+            value: https://github.com/tektoncd/catalog.git
+          - name: revision
+            value: 112374ce1262b133a77300bd8133445722605e04
+          - name: pathInRepo
+            value: task/argocd-task-sync-and-wait/0.2/argocd-task-sync-and-wait.yaml
+      params:
+        - name: application-name
+          value: $(params.argocd-application)
+        - name: revision
+          value: $(params.gitops-branch)
+
+    - name: smoke-test
+      runAfter: [argocd-sync]
+      taskRef:
+        resolver: git
+        params:
+          - name: url
+            value: https://github.com/tektoncd/catalog.git
+          - name: revision
+            value: 112374ce1262b133a77300bd8133445722605e04
+          - name: pathInRepo
+            value: task/curl/0.1/curl.yaml
+      params:
+        - name: url
+          value: $(params.target-url)/health
+        - name: options
+          value:
+            - --fail
+            - --silent
+            - --show-error
+
+    - name: k6-load-test
+      runAfter: [smoke-test]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/k6-load:0.2.0
+          - name: name
+            value: k6-load
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: script-path
+          value: $(params.k6-script-path)
+        - name: base-url
+          value: $(params.target-url)
+      workspaces:
+        - name: source
+          workspace: app-source
+
+    - name: zap-baseline
+      runAfter: [k6-load-test]
+      when:
+        - input: $(params.enable-zap)
+          operator: in
+          values: ["true"]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/zap-baseline:0.2.0
+          - name: name
+            value: zap-baseline
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: target-url
+          value: $(params.target-url)

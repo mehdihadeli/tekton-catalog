@@ -1,0 +1,51 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: dependency-track-upload
+spec:
+  description: Uploads a CycloneDX SBOM to OWASP Dependency-Track, creating the project when needed.
+  params:
+    - name: curl-image
+      type: string
+      default: alpine:3.20
+    - name: dependency-track-url
+      type: string
+      description: Base URL of the Dependency-Track API, for example https://dtrack.example.com
+    - name: project-name
+      type: string
+    - name: project-version
+      type: string
+    - name: sbom-path
+      type: string
+      description: SBOM file path, relative to the source workspace
+      default: artifacts/sbom.cyclonedx.json
+  workspaces:
+    - name: source
+    - name: dependency-track-credentials
+      description: Secret with key api-key
+      readOnly: true
+  steps:
+    - name: upload
+      image: $(params.curl-image)
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: DT_URL
+          value: $(params.dependency-track-url)
+        - name: PROJECT_NAME
+          value: $(params.project-name)
+        - name: PROJECT_VERSION
+          value: $(params.project-version)
+        - name: SBOM_PATH
+          value: $(params.sbom-path)
+      script: |
+        #!/bin/sh
+        set -eu
+        apk add --no-cache curl >/dev/null
+        api_key="$(cat $(workspaces.dependency-track-credentials.path)/api-key)"
+        curl --fail --silent --show-error --max-time 60 \
+          --header "X-Api-Key: $api_key" \
+          --form "bom=@$SBOM_PATH" \
+          --form-string "projectName=$PROJECT_NAME" \
+          --form-string "projectVersion=$PROJECT_VERSION" \
+          --form-string autoCreate=true \
+          "$DT_URL/api/v1/bom"

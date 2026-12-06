@@ -1,0 +1,28 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: cosign-sign
+spec:
+  description: Signs an image by digest with a key pair stored in a Kubernetes secret. Keyless OIDC signing from GitHub Actions has no direct Tekton equivalent, so this uses key-based signing.
+  params:
+    - name: cosign-image
+      type: string
+      default: gcr.io/projectsigstore/cosign:v3.0.5
+    - name: image
+      type: string
+      description: Image reference with digest, for example ghcr.io/org/app:1.0.0@sha256:...
+  workspaces:
+    - name: cosign-key
+      description: Secret with keys cosign.key and cosign.password
+      readOnly: true
+  steps:
+    - name: sign
+      image: $(params.cosign-image)
+      env:
+        - name: IMAGE
+          value: $(params.image)
+      script: |
+        #!/bin/sh
+        set -eu
+        export COSIGN_PASSWORD="$(cat $(workspaces.cosign-key.path)/cosign.password)"
+        cosign sign --yes --key "$(workspaces.cosign-key.path)/cosign.key" "$IMAGE"

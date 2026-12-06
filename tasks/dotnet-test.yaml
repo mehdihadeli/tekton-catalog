@@ -1,0 +1,32 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: dotnet-test
+spec:
+  description: Runs a .NET test project and writes TRX results to artifacts/test-results.
+  params:
+    - name: sdk-image
+      type: string
+      default: mcr.microsoft.com/dotnet/sdk:10.0
+    - name: test-project
+      type: string
+      description: Test project or solution, relative to the workspace root
+      default: tests
+  workspaces:
+    - name: source
+  steps:
+    - name: test
+      image: $(params.sdk-image)
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: TEST_PROJECT
+          value: $(params.test-project)
+        - name: DOTNET_CLI_TELEMETRY_OPTOUT
+          value: "1"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        results="$PWD/artifacts/test-results"
+        mkdir -p "$results"
+        dotnet test "$TEST_PROJECT" --configuration Release --no-restore \
+          --logger trx --results-directory "$results"

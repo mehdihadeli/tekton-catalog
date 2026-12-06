@@ -1,0 +1,32 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: k6-load
+spec:
+  description: Runs a k6 load test script from the source workspace against a deployed URL.
+  params:
+    - name: k6-image
+      type: string
+      default: grafana/k6:latest
+    - name: script-path
+      type: string
+      description: k6 script path, relative to the workspace root
+      default: tests/load/smoke.js
+    - name: base-url
+      type: string
+      description: Base URL passed to the script as BASE_URL
+  workspaces:
+    - name: source
+  steps:
+    - name: run
+      image: $(params.k6-image)
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: BASE_URL
+          value: $(params.base-url)
+        - name: SCRIPT_PATH
+          value: $(params.script-path)
+      script: |
+        #!/bin/sh
+        set -eu
+        k6 run "$SCRIPT_PATH"

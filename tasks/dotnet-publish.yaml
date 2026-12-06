@@ -1,0 +1,30 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: dotnet-publish
+spec:
+  description: Publishes the application to artifacts/publish without an apphost, so the output can be scanned and packaged.
+  params:
+    - name: sdk-image
+      type: string
+      default: mcr.microsoft.com/dotnet/sdk:10.0
+    - name: project-directory
+      type: string
+      description: Project to publish, relative to the workspace root
+      default: src
+  workspaces:
+    - name: source
+  steps:
+    - name: publish
+      image: $(params.sdk-image)
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: PROJECT
+          value: $(params.project-directory)
+        - name: DOTNET_CLI_TELEMETRY_OPTOUT
+          value: "1"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        dotnet publish "$PROJECT" --configuration Release --no-restore \
+          --output "$PWD/artifacts/publish" /p:UseAppHost=false

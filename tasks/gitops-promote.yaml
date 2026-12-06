@@ -1,0 +1,67 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: gitops-promote
+spec:
+  description: Updates the image of a manifest in the GitOps repository and pushes the commit. Rollback is a promotion of an earlier image.
+  params:
+    - name: git-image
+      type: string
+      default: alpine/git:latest
+    - name: git-url
+      type: string
+      description: HTTPS URL of the GitOps repository, without credentials
+    - name: branch
+      type: string
+      default: main
+    - name: manifest-path
+      type: string
+      description: Manifest file in the GitOps repository that contains the image line
+    - name: image
+      type: string
+      description: Image reference with digest to deploy
+    - name: commit-message
+      type: string
+      default: "chore(gitops): promote image"
+  workspaces:
+    - name: gitops
+      description: Clone of the GitOps repository
+    - name: git-credentials
+      description: Secret with keys username and password
+      readOnly: true
+  steps:
+    - name: promote
+      image: $(params.git-image)
+      workingDir: $(workspaces.gitops.path)
+      env:
+        - name: GIT_URL
+          value: $(params.git-url)
+        - name: BRANCH
+          value: $(params.branch)
+        - name: MANIFEST_PATH
+          value: $(params.manifest-path)
+        - name: IMAGE
+          value: $(params.image)
+        - name: COMMIT_MESSAGE
+          value: $(params.commit-message)
+      script: |
+        #!/bin/sh
+        set -eu
+        user="$(cat $(workspaces.git-credentials.path)/username)"
+        pass="$(cat $(workspaces.git-credentials.path)/password)"
+        echo "$GIT_URL" | sed -E "s#^(https?://)#\1$user:$pass@#" > /tmp/git-credentials
+        git config --global credential.helper "store --file=/tmp/git-credentials"
+        git config --global user.name "tekton-promote"
+        git config --global user.email "tekton-promote@localhost"
+        git config --global --add safe.directory "$PWD"
+        git checkout "$BRANCH"
+        awk -v img="$IMAGE" 'BEGIN { done = 0 } !done && /^[[:space:]]*image:[[:space:]]/ { sub(/image:[[:space:]]*.*/, "image: " img); done = 1 } { print }' "$MANIFEST_PATH" > /tmp/manifest.yaml
+        mv /tmp/manifest.yaml "$MANIFEST_PATH"
+        if git diff --quiet -- "$MANIFEST_PATH"; then
+          echo "Manifest already references $IMAGE, nothing to promote."
+          exit 0
+        fi
+        git add "$MANIFEST_PATH"
+        git commit -m "$COMMIT_MESSAGE"
+        git push origin "$BRANCH"
+        rm -f /tmp/git-credentials

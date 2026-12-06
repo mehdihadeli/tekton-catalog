@@ -3,19 +3,80 @@ kind: Pipeline
 metadata:
   name: dotnet-ci
 spec:
-  description: Clone a repository and build its .NET project.
+  description: >-
+    Continuous integration for a .NET service. Ports the GitHub Actions dotnet-ci
+    reusable workflow: quality gates, build and tests, container image build with
+    Buildah, image and dependency scanning, and optional Sonar, Dependency-Track,
+    signing and Slack notification.
   params:
     - name: repo-url
+      type: string
     - name: revision
+      type: string
     - name: project-directory
+      type: string
       default: src
+    - name: test-project-directory
+      type: string
+      default: tests
+    - name: iac-directory
+      type: string
+      default: deployments
+    - name: dockerfile
+      type: string
+      default: Dockerfile
+    - name: image-name
+      type: string
+      description: Registry repository for the candidate image, for example ghcr.io/org/app
     - name: sdk-image
+      type: string
       default: mcr.microsoft.com/dotnet/sdk:10.0
+    - name: enable-sonar
+      type: string
+      default: "false"
+    - name: sonar-host-url
+      type: string
+      default: ""
+    - name: sonar-project-key
+      type: string
+      default: ""
+    - name: sonar-organization
+      type: string
+      default: ""
+    - name: enable-dependency-track
+      type: string
+      default: "false"
+    - name: dependency-track-url
+      type: string
+      default: ""
+    - name: enable-signing
+      type: string
+      default: "false"
+    - name: notify-slack
+      type: string
+      default: "false"
   workspaces:
     - name: shared-workspace
+    - name: registry-credentials
+      description: Secret with key config.json for pushing the candidate image
+      optional: true
+    - name: cosign-key
+      description: Secret with keys cosign.key and cosign.password
+      optional: true
+    - name: dependency-track-credentials
+      description: Secret with key api-key
+      optional: true
+    - name: sonar-settings
+      optional: true
+    - name: sonar-credentials
+      optional: true
   results:
-    - name: source-commit
-      value: $(tasks.fetch-repository.results.commit)
+    - name: version
+      value: $(tasks.calculate-version.results.version)
+    - name: image-url
+      value: $(tasks.build-image.results.IMAGE_URL)
+    - name: image-digest
+      value: $(tasks.build-image.results.IMAGE_DIGEST)
   tasks:
     - name: fetch-repository
       taskRef:
@@ -32,17 +93,167 @@ spec:
           value: $(params.repo-url)
         - name: revision
           value: $(params.revision)
+        - name: depth
+          value: "0"
       workspaces:
         - name: output
           workspace: shared-workspace
           subPath: source
-    - name: build-dotnet
+
+    - name: gitleaks
+      runAfter: [fetch-repository]
+      taskRef:
+        resolver: git
+        params:
+          - name: url
+            value: https://github.com/tektoncd/catalog.git
+          - name: revision
+            value: 112374ce1262b133a77300bd8133445722605e04
+          - name: pathInRepo
+            value: task/gitleaks/0.1/gitleaks.yaml
+      params:
+        - name: repo_path
+          value: .
+        - name: report_output_path
+          value: artifacts/security/gitleaks.json
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+
+    - name: semgrep
       runAfter: [fetch-repository]
       taskRef:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-build:0.1.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/semgrep:0.2.0
+          - name: name
+            value: semgrep
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: config
+          value: p/csharp
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+
+    - name: hadolint
+      runAfter: [fetch-repository]
+      taskRef:
+        resolver: git
+        params:
+          - name: url
+            value: https://github.com/tektoncd/catalog.git
+          - name: revision
+            value: 112374ce1262b133a77300bd8133445722605e04
+          - name: pathInRepo
+            value: task/hadolint/0.1/hadolint.yaml
+      params:
+        - name: dockerfile-path
+          value: $(params.dockerfile)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+
+    - name: kube-linter
+      runAfter: [fetch-repository]
+      taskRef:
+        resolver: git
+        params:
+          - name: url
+            value: https://github.com/tektoncd/catalog.git
+          - name: revision
+            value: 112374ce1262b133a77300bd8133445722605e04
+          - name: pathInRepo
+            value: task/kube-linter/0.1/kube-linter.yaml
+      params:
+        - name: manifest
+          value: $(params.iac-directory)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+
+    - name: calculate-version
+      runAfter: [fetch-repository]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/calculate-version:0.2.0
+          - name: name
+            value: calculate-version
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: sdk-image
+          value: $(params.sdk-image)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+
+    - name: restore-dotnet
+      runAfter: [fetch-repository]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-restore:0.2.0
+          - name: name
+            value: dotnet-restore
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: sdk-image
+          value: $(params.sdk-image)
+        - name: project-directory
+          value: $(params.project-directory)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+
+    - name: format-dotnet
+      runAfter: [restore-dotnet]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-format:0.2.0
+          - name: name
+            value: dotnet-format
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: sdk-image
+          value: $(params.sdk-image)
+        - name: project-directory
+          value: $(params.project-directory)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+
+    - name: build-dotnet
+      runAfter: [format-dotnet]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-build:0.2.0
           - name: name
             value: dotnet-build
           - name: kind
@@ -58,3 +269,262 @@ spec:
         - name: source
           workspace: shared-workspace
           subPath: source
+
+    - name: test-dotnet
+      runAfter: [build-dotnet]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-test:0.2.0
+          - name: name
+            value: dotnet-test
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: sdk-image
+          value: $(params.sdk-image)
+        - name: test-project
+          value: $(params.test-project-directory)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+
+    - name: publish-dotnet
+      runAfter: [test-dotnet]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-publish:0.2.0
+          - name: name
+            value: dotnet-publish
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: sdk-image
+          value: $(params.sdk-image)
+        - name: project-directory
+          value: $(params.project-directory)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+
+    - name: sonar-scan
+      runAfter: [build-dotnet]
+      when:
+        - input: $(params.enable-sonar)
+          operator: in
+          values: ["true"]
+      taskRef:
+        resolver: git
+        params:
+          - name: url
+            value: https://github.com/tektoncd/catalog.git
+          - name: revision
+            value: 112374ce1262b133a77300bd8133445722605e04
+          - name: pathInRepo
+            value: task/sonarqube-scanner/0.4/sonarqube-scanner.yaml
+      params:
+        - name: SONAR_HOST_URL
+          value: $(params.sonar-host-url)
+        - name: SONAR_PROJECT_KEY
+          value: $(params.sonar-project-key)
+        - name: SONAR_ORGANIZATION
+          value: $(params.sonar-organization)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+        - name: sonar-settings
+          workspace: sonar-settings
+        - name: sonar-credentials
+          workspace: sonar-credentials
+
+    - name: syft-sbom
+      runAfter: [publish-dotnet]
+      taskRef:
+        resolver: git
+        params:
+          - name: url
+            value: https://github.com/tektoncd/catalog.git
+          - name: revision
+            value: 112374ce1262b133a77300bd8133445722605e04
+          - name: pathInRepo
+            value: task/syft/0.1/syft.yaml
+      params:
+        - name: ARGS
+          value:
+            - dir:artifacts/publish
+            - -o
+            - cyclonedx-json=artifacts/sbom.cyclonedx.json
+      workspaces:
+        - name: source-dir
+          workspace: shared-workspace
+          subPath: source
+
+    - name: grype-scan
+      runAfter: [publish-dotnet]
+      taskRef:
+        resolver: git
+        params:
+          - name: url
+            value: https://github.com/tektoncd/catalog.git
+          - name: revision
+            value: 112374ce1262b133a77300bd8133445722605e04
+          - name: pathInRepo
+            value: task/grype/0.1/grype.yaml
+      params:
+        - name: ARGS
+          value:
+            - dir:artifacts/publish
+            - --fail-on
+            - high
+      workspaces:
+        - name: source-dir
+          workspace: shared-workspace
+          subPath: source
+
+    - name: build-image
+      runAfter:
+        - grype-scan
+        - semgrep
+        - hadolint
+        - kube-linter
+        - gitleaks
+        - calculate-version
+      taskRef:
+        resolver: git
+        params:
+          - name: url
+            value: https://github.com/tektoncd/catalog.git
+          - name: revision
+            value: 112374ce1262b133a77300bd8133445722605e04
+          - name: pathInRepo
+            value: task/buildah/0.9/buildah.yaml
+      params:
+        - name: IMAGE
+          value: $(params.image-name):$(tasks.calculate-version.results.docker-tag)
+        - name: DOCKERFILE
+          value: $(params.dockerfile)
+        - name: CONTEXT
+          value: .
+        - name: TLSVERIFY
+          value: "true"
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+        - name: dockerconfig
+          workspace: registry-credentials
+
+    - name: trivy-scan
+      runAfter: [build-image]
+      taskRef:
+        resolver: git
+        params:
+          - name: url
+            value: https://github.com/tektoncd/catalog.git
+          - name: revision
+            value: 112374ce1262b133a77300bd8133445722605e04
+          - name: pathInRepo
+            value: task/trivy-scanner/0.2/trivy-scanner.yaml
+      params:
+        - name: ARGS
+          value:
+            - image
+            - --severity
+            - HIGH,CRITICAL
+            - --exit-code
+            - "1"
+            - --no-progress
+        - name: IMAGE_PATH
+          value: $(tasks.build-image.results.IMAGE_URL)@$(tasks.build-image.results.IMAGE_DIGEST)
+      workspaces:
+        - name: manifest-dir
+          workspace: shared-workspace
+          subPath: source
+
+    - name: sign-image
+      runAfter: [trivy-scan]
+      when:
+        - input: $(params.enable-signing)
+          operator: in
+          values: ["true"]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-sign:0.2.0
+          - name: name
+            value: cosign-sign
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: image
+          value: $(tasks.build-image.results.IMAGE_URL)@$(tasks.build-image.results.IMAGE_DIGEST)
+      workspaces:
+        - name: cosign-key
+          workspace: cosign-key
+
+    - name: dependency-track-upload
+      runAfter: [syft-sbom]
+      when:
+        - input: $(params.enable-dependency-track)
+          operator: in
+          values: ["true"]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dependency-track-upload:0.2.0
+          - name: name
+            value: dependency-track-upload
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
+      params:
+        - name: dependency-track-url
+          value: $(params.dependency-track-url)
+        - name: project-name
+          value: $(params.image-name)
+        - name: project-version
+          value: $(tasks.calculate-version.results.version)
+        - name: sbom-path
+          value: artifacts/sbom.cyclonedx.json
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+          subPath: source
+        - name: dependency-track-credentials
+          workspace: dependency-track-credentials
+
+  finally:
+    - name: notify-slack
+      when:
+        - input: $(params.notify-slack)
+          operator: in
+          values: ["true"]
+      taskRef:
+        resolver: bundles
+        params:
+          - name: bundle
+            value: ghcr.io/tektoncd/catalog/upstream/tasks/send-to-webhook-slack:0.2
+          - name: name
+            value: send-to-webhook-slack
+          - name: kind
+            value: task
+      params:
+        - name: webhook-secret
+          value: slack-webhook
+        - name: message
+          value: "dotnet-ci for $(params.repo-url) finished with status $(tasks.status)"

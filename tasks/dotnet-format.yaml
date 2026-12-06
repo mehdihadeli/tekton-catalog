@@ -1,0 +1,41 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: dotnet-format
+spec:
+  description: Verifies code style and analyzer rules without changing files, matching the GitHub Actions dotnet-quality flow.
+  params:
+    - name: sdk-image
+      type: string
+      default: mcr.microsoft.com/dotnet/sdk:10.0
+    - name: project-directory
+      type: string
+      description: Project or solution to verify
+      default: .
+  workspaces:
+    - name: source
+  steps:
+    - name: verify-style
+      image: $(params.sdk-image)
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: PROJECT
+          value: $(params.project-directory)
+        - name: DOTNET_CLI_TELEMETRY_OPTOUT
+          value: "1"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        dotnet format style "$PROJECT" --verify-no-changes --no-restore
+    - name: verify-analyzers
+      image: $(params.sdk-image)
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: PROJECT
+          value: $(params.project-directory)
+        - name: DOTNET_CLI_TELEMETRY_OPTOUT
+          value: "1"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        dotnet format analyzers "$PROJECT" --verify-no-changes --no-restore --severity warn

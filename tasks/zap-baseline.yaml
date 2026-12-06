@@ -1,0 +1,35 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: zap-baseline
+spec:
+  description: Runs an OWASP ZAP baseline (passive) DAST scan against a deployed URL.
+  params:
+    - name: zap-image
+      type: string
+      default: ghcr.io/zaproxy/zaproxy:stable
+    - name: target-url
+      type: string
+      description: URL of the deployed application
+    - name: ignore-warnings
+      type: string
+      default: "true"
+  steps:
+    - name: scan
+      image: $(params.zap-image)
+      env:
+        - name: TARGET_URL
+          value: $(params.target-url)
+        - name: IGNORE_WARNINGS
+          value: $(params.ignore-warnings)
+      script: |
+        #!/bin/bash
+        set -uo pipefail
+        flags=()
+        if [ "$IGNORE_WARNINGS" = "true" ]; then
+          flags+=(-I)
+        fi
+        zap-baseline.py -t "$TARGET_URL" "${flags[@]}" -J zap-report.json
+        status=$?
+        cat zap-report.json || true
+        exit "$status"

@@ -29,4 +29,5 @@ spec:
       script: |
         #!/usr/bin/env bash
         set -euo pipefail
-        dotnet build --configuration "$CONFIGURATION" --warnaserror
+        dotnet build --configuration "$CONFIGURATION" --no-restore --no-incremental \
+          --warnaserror /p:EnforceCodeStyleInBuild=true

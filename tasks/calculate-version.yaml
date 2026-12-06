@@ -1,0 +1,40 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: calculate-version
+spec:
+  description: Calculates the Nerdbank.GitVersioning version from version.json. Requires a full git clone (depth 0).
+  params:
+    - name: sdk-image
+      type: string
+      default: mcr.microsoft.com/dotnet/sdk:10.0
+  workspaces:
+    - name: source
+  results:
+    - name: version
+      description: SemVer2 version, for example 1.2.3-preview.4+abc123
+    - name: assembly-version
+      description: Assembly version, for example 1.2.0.0
+    - name: informational-version
+      description: Assembly informational version
+    - name: docker-tag
+      description: Version with + replaced by -, valid as an image tag
+  steps:
+    - name: calculate
+      image: $(params.sdk-image)
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: DOTNET_CLI_TELEMETRY_OPTOUT
+          value: "1"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        tool_directory="$(mktemp -d)"
+        dotnet tool install nbgv --tool-path "$tool_directory" >/dev/null
+        nbgv="$tool_directory/nbgv"
+        version="$("$nbgv" get-version -v SemVer2)"
+        printf '%s' "$version" > $(results.version.path)
+        printf '%s' "$("$nbgv" get-version -v AssemblyVersion)" > $(results.assembly-version.path)
+        printf '%s' "$("$nbgv" get-version -v AssemblyInformationalVersion)" > $(results.informational-version.path)
+        printf '%s' "${version//+/-}" > $(results.docker-tag.path)
+        echo "Calculated version: $version"

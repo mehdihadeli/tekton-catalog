@@ -1,0 +1,30 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: semgrep
+spec:
+  description: Runs Semgrep static analysis and writes a SARIF report to artifacts/security/semgrep.sarif. Replaces the GitHub-only CodeQL/SAST job.
+  params:
+    - name: semgrep-image
+      type: string
+      default: semgrep/semgrep:1.184.0
+    - name: config
+      type: string
+      description: Semgrep rule set, for example p/csharp or a path to a rule file
+      default: auto
+  workspaces:
+    - name: source
+  steps:
+    - name: scan
+      image: $(params.semgrep-image)
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: CONFIG
+          value: $(params.config)
+      script: |
+        #!/bin/sh
+        set -eu
+        mkdir -p artifacts/security
+        semgrep scan --config "$CONFIG" --error --metrics=off \
+          --exclude .git --exclude artifacts \
+          --sarif --output artifacts/security/semgrep.sarif .

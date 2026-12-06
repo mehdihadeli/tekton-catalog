@@ -1,0 +1,27 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: cosign-verify
+spec:
+  description: Verifies the signature of an image before it is promoted, using the public key from a secret.
+  params:
+    - name: cosign-image
+      type: string
+      default: gcr.io/projectsigstore/cosign:v3.0.5
+    - name: image
+      type: string
+      description: Image reference with digest
+  workspaces:
+    - name: cosign-pub
+      description: Secret or configmap with key cosign.pub
+      readOnly: true
+  steps:
+    - name: verify
+      image: $(params.cosign-image)
+      env:
+        - name: IMAGE
+          value: $(params.image)
+      script: |
+        #!/bin/sh
+        set -eu
+        cosign verify --key "$(workspaces.cosign-pub.path)/cosign.pub" "$IMAGE"
