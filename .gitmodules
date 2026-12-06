@@ -1,3 +1,0 @@
-[submodule "third-party/tektoncd-catalog"]
-	path = third-party/tektoncd-catalog
-	url = https://github.com/tektoncd/catalog

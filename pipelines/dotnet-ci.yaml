@@ -22,13 +22,11 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/third-party/tektoncd-catalog/tasks/git-clone:0.9
+            value: ghcr.io/tektoncd/catalog/upstream/tasks/git-clone:0.9
           - name: name
             value: git-clone
           - name: kind
             value: task
-          - name: secret
-            value: ghcr-registry
       params:
         - name: url
           value: $(params.repo-url)
@@ -44,7 +42,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/platfrom-catalog/tasks/dotnet-build:0.1.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-build:0.1.0
           - name: name
             value: dotnet-build
           - name: kind

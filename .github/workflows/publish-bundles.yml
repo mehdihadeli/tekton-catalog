@@ -3,7 +3,8 @@ name: publish-bundles
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -13,19 +14,24 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    env:
-      REGISTRY: ghcr.io/${{ github.repository_owner }}/tekton-catalog
     steps:
-      - name: Check out catalog with submodules
+      - name: Check out catalog
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Install tkn
         run: |
           curl -sSL https://github.com/tektoncd/cli/releases/download/v0.47.1/tkn_0.47.1_Linux_x86_64.tar.gz \
             | sudo tar -xz -C /usr/local/bin tkn
           tkn version --component=client
+
+      - name: Install yq
+        run: |
+          sudo curl -sSL -o /usr/local/bin/yq https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
+          yq --version
+
+      - name: Validate catalog
+        run: bash scripts/validate-catalog.sh
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
@@ -34,13 +40,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Derive platform tag
-        run: |
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            echo "PLATFORM_TAG=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-          else
-            echo "PLATFORM_TAG=0.1.0-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
-          fi
+      - name: Publish release bundle for tag
+        if: github.ref_type == 'tag'
+        run: bash scripts/publish-bundles.sh release "$GITHUB_REF_NAME"
 
-      - name: Publish bundles
-        run: bash scripts/publish-bundles.sh
+      - name: Publish commit bundles
+        if: github.ref_type == 'branch'
+        run: bash scripts/publish-bundles.sh commit "$GITHUB_SHA"
