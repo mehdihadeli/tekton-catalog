@@ -59,6 +59,8 @@ spec:
       script: |
         #!/bin/bash
 
+        mkdir -p "$(dirname "$(params.report_output_path)")"
+
         gitleaks --path="$(params.repo_path)" --config-path="$(params.config_file_path)" \
         --format="$(params.output_format)" --report="$(params.report_output_path)" "$@"
 
