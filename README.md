@@ -28,10 +28,11 @@ The pipeline requires `repo-url` and `revision`. `project-directory` defaults to
 
 | Bundle | Contents | Reference |
 | --- | --- | --- |
-| `tekton-thirdparty-catalog:git-clone-0.9` | upstream `git-clone` 0.9 task | `host.k3d.internal:3000/admin/tekton-thirdparty-catalog:git-clone-0.9` |
-| `tekton-platform-catalog:0.1.0` | `dotnet-build` task, `dotnet-ci` pipeline | `host.k3d.internal:3000/admin/tekton-platform-catalog:0.1.0` |
+| `third-party/tektoncd-catalog/tasks/git-clone:0.9` | upstream `git-clone` 0.9 task | `ghcr.io/mehdihadeli/tekton-catalog/third-party/tektoncd-catalog/tasks/git-clone:0.9` |
+| `platfrom-catalog/tasks/dotnet-build:0.1.0` | `dotnet-build` task | `ghcr.io/mehdihadeli/tekton-catalog/platfrom-catalog/tasks/dotnet-build:0.1.0` |
+| `platfrom-catalog/pipelines/dotnet-ci:0.1.0` | `dotnet-ci` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/platfrom-catalog/pipelines/dotnet-ci:0.1.0` |
 
-Publish with `bash scripts/publish-bundles.sh`. Consumers reference resources with `resolver: bundles` and never with PaC annotations or Git branch URLs. Replace tags with digests for production.
+Bundles are published to GitHub Container Registry by the `publish-bundles` GitHub Actions workflow on `v*` tags, or manually with `bash scripts/publish-bundles.sh`. Consumers reference resources with `resolver: bundles` and never with PaC annotations or Git branch URLs. Replace tags with digests for production.
 
 See [application setup](../dotnet-tekton-sample/readme.md). The separate GitOps repository contains only runtime desired state.
 <!-- end -->

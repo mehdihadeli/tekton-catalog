@@ -22,13 +22,13 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: host.k3d.internal:3000/admin/tekton-thirdparty-catalog:git-clone-0.9
+            value: ghcr.io/mehdihadeli/tekton-catalog/third-party/tektoncd-catalog/tasks/git-clone:0.9
           - name: name
             value: git-clone
           - name: kind
             value: task
           - name: secret
-            value: gitea-registry
+            value: ghcr-registry
       params:
         - name: url
           value: $(params.repo-url)
@@ -44,13 +44,13 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: host.k3d.internal:3000/admin/tekton-platform-catalog:0.1.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/platfrom-catalog/tasks/dotnet-build:0.1.0
           - name: name
             value: dotnet-build
           - name: kind
             value: task
           - name: secret
-            value: gitea-registry
+            value: ghcr-registry
       params:
         - name: sdk-image
           value: $(params.sdk-image)
