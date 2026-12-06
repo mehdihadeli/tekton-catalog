@@ -2,6 +2,7 @@ name: publish-bundles
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -33,9 +34,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Derive platform tag from release tag
-        if: github.ref_type == 'tag'
-        run: echo "PLATFORM_TAG=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - name: Derive platform tag
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            echo "PLATFORM_TAG=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "PLATFORM_TAG=0.1.0-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          fi
 
       - name: Publish bundles
         run: bash scripts/publish-bundles.sh
