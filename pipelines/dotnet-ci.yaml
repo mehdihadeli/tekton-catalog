@@ -107,14 +107,16 @@ spec:
     - name: gitleaks
       runAfter: [fetch-repository]
       taskRef:
-        resolver: git
+        resolver: bundles
         params:
-          - name: url
-            value: https://github.com/tektoncd/catalog.git
-          - name: revision
-            value: 112374ce1262b133a77300bd8133445722605e04
-          - name: pathInRepo
-            value: task/gitleaks/0.1/gitleaks.yaml
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/gitleaks:0.3.0
+          - name: name
+            value: gitleaks
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
       params:
         - name: repo_path
           value: .
@@ -131,7 +133,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/semgrep:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/semgrep:0.3.0
           - name: name
             value: semgrep
           - name: kind
@@ -149,14 +151,16 @@ spec:
     - name: hadolint
       runAfter: [fetch-repository]
       taskRef:
-        resolver: git
+        resolver: bundles
         params:
-          - name: url
-            value: https://github.com/tektoncd/catalog.git
-          - name: revision
-            value: 112374ce1262b133a77300bd8133445722605e04
-          - name: pathInRepo
-            value: task/hadolint/0.1/hadolint.yaml
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/hadolint:0.3.0
+          - name: name
+            value: hadolint
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
       params:
         - name: dockerfile-path
           value: $(params.dockerfile)
@@ -168,14 +172,16 @@ spec:
     - name: kube-linter
       runAfter: [fetch-repository]
       taskRef:
-        resolver: git
+        resolver: bundles
         params:
-          - name: url
-            value: https://github.com/tektoncd/catalog.git
-          - name: revision
-            value: 112374ce1262b133a77300bd8133445722605e04
-          - name: pathInRepo
-            value: task/kube-linter/0.1/kube-linter.yaml
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/kube-linter:0.3.0
+          - name: name
+            value: kube-linter
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
       params:
         - name: manifest
           value: $(params.iac-directory)
@@ -190,7 +196,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/calculate-version:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/calculate-version:0.3.0
           - name: name
             value: calculate-version
           - name: kind
@@ -211,7 +217,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-restore:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-restore:0.3.0
           - name: name
             value: dotnet-restore
           - name: kind
@@ -234,7 +240,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-format:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-format:0.3.0
           - name: name
             value: dotnet-format
           - name: kind
@@ -257,7 +263,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-build:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-build:0.3.0
           - name: name
             value: dotnet-build
           - name: kind
@@ -280,7 +286,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-test:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-test:0.3.0
           - name: name
             value: dotnet-test
           - name: kind
@@ -303,7 +309,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-publish:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-publish:0.3.0
           - name: name
             value: dotnet-publish
           - name: kind
@@ -327,14 +333,16 @@ spec:
           operator: in
           values: ["true"]
       taskRef:
-        resolver: git
+        resolver: bundles
         params:
-          - name: url
-            value: https://github.com/tektoncd/catalog.git
-          - name: revision
-            value: 112374ce1262b133a77300bd8133445722605e04
-          - name: pathInRepo
-            value: task/sonarqube-scanner/0.4/sonarqube-scanner.yaml
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/sonarqube-scanner:0.3.0
+          - name: name
+            value: sonarqube-scanner
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
       params:
         - name: SONAR_HOST_URL
           value: $(params.sonar-host-url)
@@ -354,14 +362,16 @@ spec:
     - name: syft-sbom
       runAfter: [publish-dotnet]
       taskRef:
-        resolver: git
+        resolver: bundles
         params:
-          - name: url
-            value: https://github.com/tektoncd/catalog.git
-          - name: revision
-            value: 112374ce1262b133a77300bd8133445722605e04
-          - name: pathInRepo
-            value: task/syft/0.1/syft.yaml
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/syft:0.3.0
+          - name: name
+            value: syft
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
       params:
         - name: ARGS
           value:
@@ -376,14 +386,16 @@ spec:
     - name: grype-scan
       runAfter: [publish-dotnet]
       taskRef:
-        resolver: git
+        resolver: bundles
         params:
-          - name: url
-            value: https://github.com/tektoncd/catalog.git
-          - name: revision
-            value: 112374ce1262b133a77300bd8133445722605e04
-          - name: pathInRepo
-            value: task/grype/0.1/grype.yaml
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/grype:0.3.0
+          - name: name
+            value: grype
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
       params:
         - name: ARGS
           value:
@@ -404,14 +416,16 @@ spec:
         - gitleaks
         - calculate-version
       taskRef:
-        resolver: git
+        resolver: bundles
         params:
-          - name: url
-            value: https://github.com/tektoncd/catalog.git
-          - name: revision
-            value: 112374ce1262b133a77300bd8133445722605e04
-          - name: pathInRepo
-            value: task/buildah/0.9/buildah.yaml
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/buildah:0.3.0
+          - name: name
+            value: buildah
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
       params:
         - name: IMAGE
           value: $(params.image-name):$(tasks.calculate-version.results.docker-tag)
@@ -431,14 +445,16 @@ spec:
     - name: trivy-scan
       runAfter: [build-image]
       taskRef:
-        resolver: git
+        resolver: bundles
         params:
-          - name: url
-            value: https://github.com/tektoncd/catalog.git
-          - name: revision
-            value: 112374ce1262b133a77300bd8133445722605e04
-          - name: pathInRepo
-            value: task/trivy-scanner/0.2/trivy-scanner.yaml
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/trivy-scanner:0.3.0
+          - name: name
+            value: trivy-scanner
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
       params:
         - name: ARGS
           value:
@@ -465,7 +481,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-sign:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-sign:0.3.0
           - name: name
             value: cosign-sign
           - name: kind
@@ -489,7 +505,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dependency-track-upload:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dependency-track-upload:0.3.0
           - name: name
             value: dependency-track-upload
           - name: kind

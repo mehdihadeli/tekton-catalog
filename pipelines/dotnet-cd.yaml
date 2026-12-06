@@ -51,7 +51,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-verify:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-verify:0.3.0
           - name: name
             value: cosign-verify
           - name: kind
@@ -111,7 +111,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/gitops-promote:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/gitops-promote:0.3.0
           - name: name
             value: gitops-promote
           - name: kind
@@ -136,14 +136,16 @@ spec:
     - name: argocd-sync
       runAfter: [promote-image]
       taskRef:
-        resolver: git
+        resolver: bundles
         params:
-          - name: url
-            value: https://github.com/tektoncd/catalog.git
-          - name: revision
-            value: 112374ce1262b133a77300bd8133445722605e04
-          - name: pathInRepo
-            value: task/argocd-task-sync-and-wait/0.2/argocd-task-sync-and-wait.yaml
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/argocd-task-sync-and-wait:0.3.0
+          - name: name
+            value: argocd-task-sync-and-wait
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
       params:
         - name: application-name
           value: $(params.argocd-application)
@@ -153,14 +155,16 @@ spec:
     - name: smoke-test
       runAfter: [argocd-sync]
       taskRef:
-        resolver: git
+        resolver: bundles
         params:
-          - name: url
-            value: https://github.com/tektoncd/catalog.git
-          - name: revision
-            value: 112374ce1262b133a77300bd8133445722605e04
-          - name: pathInRepo
-            value: task/curl/0.1/curl.yaml
+          - name: bundle
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/curl:0.3.0
+          - name: name
+            value: curl
+          - name: kind
+            value: task
+          - name: secret
+            value: ghcr-registry
       params:
         - name: url
           value: $(params.target-url)/health
@@ -176,7 +180,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/k6-load:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/k6-load:0.3.0
           - name: name
             value: k6-load
           - name: kind
@@ -202,7 +206,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/zap-baseline:0.2.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/zap-baseline:0.3.0
           - name: name
             value: zap-baseline
           - name: kind

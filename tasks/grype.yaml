@@ -1,0 +1,31 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: grype
+  annotations:
+    tekton.dev/categories: Security
+    tekton.dev/tags: CLI, grype
+    tekton.dev/displayName: "grype"
+    tekton.dev/deprecated: "true"
+spec:
+  description: >-
+    Grype is a vulnerability scanner for container images and filesystems.
+    Adapted from tektoncd/catalog task/grype/0.1 (commit 112374ce1262b133a77300bd8133445722605e04).
+    Upstream marks this task as deprecated and has no newer version.
+  workspaces:
+    - name: source-dir
+      optional: true
+  params:
+    - name: ARGS
+      description: Arguments passed to the grype command.
+      type: array
+    - name: GRYPE_IMAGE
+      description: Grype image to use.
+      type: string
+      default: docker.io/anchore/grype@sha256:06d97d03bded18b392e08177a84f3436376d18b6c22fd8fde45c2f38f04fd6ed  # v0.64.2
+  steps:
+    - name: grype
+      image: $(params.GRYPE_IMAGE)
+      workingDir: $(workspaces.source-dir.path)
+      args:
+        - $(params.ARGS[*])

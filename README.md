@@ -26,8 +26,18 @@ Reusable Tekton resources for .NET applications. The CI and CD pipelines are por
 | [gitops-promote](tasks/gitops-promote.yaml) | Updates the first `image:` line of a manifest and pushes the commit |
 | [k6-load](tasks/k6-load.yaml) | Runs a k6 script against a deployed URL |
 | [zap-baseline](tasks/zap-baseline.yaml) | OWASP ZAP passive baseline scan |
+| [gitleaks](tasks/gitleaks.yaml) | Secret scanning; report to `artifacts/security/gitleaks.json` (deprecated upstream, image pinned by digest) |
+| [hadolint](tasks/hadolint.yaml) | Dockerfile linting for `dockerfile-path` |
+| [kube-linter](tasks/kube-linter.yaml) | Kubernetes manifest linting for `manifest` |
+| [syft](tasks/syft.yaml) | SBOM generation (CycloneDX) for `source-dir` |
+| [grype](tasks/grype.yaml) | Vulnerability scan of the SBOM (deprecated upstream, image pinned by digest) |
+| [buildah](tasks/buildah.yaml) | Rootless-style image build and push; `TLSVERIFY` toggles registry TLS checks; results `IMAGE_DIGEST` and `IMAGE_URL` |
+| [trivy-scanner](tasks/trivy-scanner.yaml) | Trivy image vulnerability scan |
+| [sonarqube-scanner](tasks/sonarqube-scanner.yaml) | SonarQube analysis (deprecated upstream, image pinned by digest) |
+| [argocd-task-sync-and-wait](tasks/argocd-task-sync-and-wait.yaml) | Argo CD application sync and wait; reads `argocd-env-configmap` and `argocd-env-secret` |
+| [curl](tasks/curl.yaml) | HTTP smoke test against `url` |
 
-Reused upstream tasks come from the `tektoncd/catalog` git repository at commit `112374ce1262b133a77300bd8133445722605e04`, pinned with the git resolver: `gitleaks`, `hadolint`, `kube-linter`, `syft`, `grype`, `buildah`, `trivy-scanner`, `sonarqube-scanner`, `argocd-task-sync-and-wait`, and `curl`. The upstream `git-clone` 0.9 and `send-to-webhook-slack` 0.2 tasks are consumed from `ghcr.io/tektoncd/catalog/upstream/tasks`.
+The ten tasks above are local copies of the latest upstream `tektoncd/catalog` task versions at commit `112374ce1262b133a77300bd8133445722605e04`, converted to `tekton.dev/v1`. They are published with this catalog so pipelines resolve them from the `bundles` resolver and do not need GitHub access at run time. The upstream `git-clone` 0.9 and `send-to-webhook-slack` 0.2 tasks are still consumed from `ghcr.io/tektoncd/catalog/upstream/tasks`.
 
 ## Application Contract
 
@@ -49,11 +59,11 @@ All resources share one version. Each release publishes every task and pipeline 
 
 | Bundle | Contents | Reference |
 | --- | --- | --- |
-| `pipelines/dotnet-ci:0.2.1` | `dotnet-ci` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-ci:0.2.1` |
-| `pipelines/dotnet-cd:0.2.1` | `dotnet-cd` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-cd:0.2.1` |
-| `tasks/<name>:0.2.1` | Each task under `tasks/` | `ghcr.io/mehdihadeli/tekton-catalog/tasks/<name>:0.2.1` |
+| `pipelines/dotnet-ci:0.3.0` | `dotnet-ci` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-ci:0.3.0` |
+| `pipelines/dotnet-cd:0.3.0` | `dotnet-cd` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-cd:0.3.0` |
+| `tasks/<name>:0.3.0` | Each task under `tasks/` | `ghcr.io/mehdihadeli/tekton-catalog/tasks/<name>:0.3.0` |
 
-The `0.2.1` release is the current lockstep release. The `0.1.0` tag still exists and references the old `dotnet-build` and `dotnet-ci` bundles.
+The `0.3.0` release is the current lockstep release. It is the first release where `dotnet-ci` and `dotnet-cd` need no git resolver. The `0.2.1` release still references the git resolver for the ten upstream tasks listed above.
 
 The upstream `git-clone` task is consumed directly from `ghcr.io/tektoncd/catalog/upstream/tasks/git-clone:0.9`.
 

@@ -1,0 +1,51 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: hadolint
+  annotations:
+    tekton.dev/categories: Code Quality
+    tekton.dev/displayName: Hadolint
+    tekton.dev/tags: Kubernetes, Misconfiguration
+spec:
+  description: >-
+    Hadolint is a Dockerfile linter that parses the Dockerfile into an AST and checks best practices.
+    Adapted from tektoncd/catalog task/hadolint/0.1 (commit 112374ce1262b133a77300bd8133445722605e04).
+  params:
+    - name: ignore-rules
+      type: string
+      description: Comma-separated list of hadolint rules to ignore.
+      default: ""
+    - name: dockerfile-path
+      type: string
+      description: Path to the Dockerfile.
+      default: ./Dockerfile
+    - name: output-format
+      type: string
+      description: Output format [tty | json | checkstyle | codeclimate | gitlab_codeclimate | codacy].
+      default: tty
+  workspaces:
+    - name: source
+      description: A workspace that contains the fetched git repository.
+  steps:
+    - name: lint-dockerfile
+      image: ghcr.io/hadolint/hadolint:v2.8.0-debian@sha256:50b0e60aa2b4aba5a26eeb4ad08c96ed7a828fca996632e29114aabea18345f4
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: RULES
+          value: $(params.ignore-rules)
+        - name: DOCKERFILE
+          value: $(params.dockerfile-path)
+        - name: OFORMAT
+          value: $(params.output-format)
+      script: |
+        #!/bin/bash
+        set -e
+        if [ -n "$RULES" ]
+        then
+          IFS="," read -a RULES <<< "$RULES"
+          for rule in ${RULES[@]}; do ignore_rules="--ignore $rule $ignore_rules"; done
+          command_to_run="hadolint ${ignore_rules}"
+        else
+          command_to_run="hadolint"
+        fi
+        $command_to_run "$DOCKERFILE" -f "$OFORMAT"

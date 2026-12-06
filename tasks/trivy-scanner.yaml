@@ -1,0 +1,51 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: trivy-scanner
+  annotations:
+    tekton.dev/categories: Security
+    tekton.dev/tags: CLI, trivy
+    tekton.dev/displayName: "trivy scanner"
+spec:
+  description: >-
+    Trivy scans container images, file systems and Git repositories for vulnerabilities and misconfigurations.
+    Adapted from tektoncd/catalog task/trivy-scanner/0.2 (commit 112374ce1262b133a77300bd8133445722605e04).
+  workspaces:
+    - name: manifest-dir
+  params:
+    - name: ARGS
+      description: Arguments passed to the trivy command.
+      type: array
+    - name: TRIVY_IMAGE
+      description: Trivy scanner image to use.
+      default: docker.io/aquasec/trivy@sha256:944a044451791617cc0ed2ee4d1942a4f66b790d527fcd0575a6b399ccbc05a1  # 0.43.1
+    - name: IMAGE_PATH
+      description: Image or path to be scanned by trivy.
+      type: string
+    - name: AIR_GAPPED_ENABLED
+      description: Enable air-gapped mode.
+      type: string
+      default: "false"
+  steps:
+    - name: trivy-scan
+      image: $(params.TRIVY_IMAGE)
+      workingDir: $(workspaces.manifest-dir.path)
+      script: |
+        #!/usr/bin/env sh
+        cmd="trivy $* "
+        if [ "$(params.AIR_GAPPED_ENABLED)" = "true" ]; then
+          echo "Air-Gapped mode enabled"
+          TRIVY_TEMP_DIR=$(mktemp -d)
+          trivy --cache-dir "$TRIVY_TEMP_DIR" image --download-db-only
+          tar -cf ./db.tar.gz -C "$TRIVY_TEMP_DIR/db" metadata.json trivy.db
+          rm -rf "$TRIVY_TEMP_DIR"
+          mkdir -p "$HOME"/.cache/trivy/db
+          tar xvf ./db.tar.gz -C "$HOME"/.cache/trivy/db
+          cmd="${cmd}--skip-update "
+        fi
+        cmd="${cmd}$(params.IMAGE_PATH)"
+        echo "Running trivy task with command below"
+        echo "$cmd"
+        eval "$cmd"
+      args:
+        - $(params.ARGS[*])

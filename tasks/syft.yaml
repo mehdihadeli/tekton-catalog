@@ -1,0 +1,29 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: syft
+  annotations:
+    tekton.dev/categories: Security
+    tekton.dev/tags: CLI, syft
+    tekton.dev/displayName: syft
+spec:
+  description: >-
+    Syft generates a Software Bill of Materials (SBOM) from container images and filesystems.
+    Adapted from tektoncd/catalog task/syft/0.1 (commit 112374ce1262b133a77300bd8133445722605e04).
+  workspaces:
+    - name: source-dir
+      optional: true
+  params:
+    - name: ARGS
+      description: Arguments passed to the syft command.
+      type: array
+    - name: SYFT_IMAGE
+      description: Syft image to use.
+      type: string
+      default: docker.io/anchore/syft@sha256:dd40bc09ff2bf3b860c399e7cf5c2db088e84c85937ac05fdeca3cd88fe2a728  # v0.85.0
+  steps:
+    - name: syft
+      image: $(params.SYFT_IMAGE)
+      workingDir: $(workspaces.source-dir.path)
+      args:
+        - $(params.ARGS[*])
