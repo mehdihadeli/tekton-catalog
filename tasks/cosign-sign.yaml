@@ -14,6 +14,7 @@ spec:
   workspaces:
     - name: cosign-key
       description: Secret with keys cosign.key and cosign.password
+      optional: true
       readOnly: true
   steps:
     - name: sign
@@ -24,5 +25,9 @@ spec:
       script: |
         #!/bin/sh
         set -eu
+        if [ "$(workspaces.cosign-key.bound)" != "true" ]; then
+          echo "cosign-key workspace is not bound; provide a secret to sign images" >&2
+          exit 1
+        fi
         export COSIGN_PASSWORD="$(cat $(workspaces.cosign-key.path)/cosign.password)"
         cosign sign --yes --key "$(workspaces.cosign-key.path)/cosign.key" "$IMAGE"

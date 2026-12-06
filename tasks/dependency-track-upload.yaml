@@ -23,6 +23,7 @@ spec:
     - name: source
     - name: dependency-track-credentials
       description: Secret with key api-key
+      optional: true
       readOnly: true
   steps:
     - name: upload
@@ -40,6 +41,10 @@ spec:
       script: |
         #!/bin/sh
         set -eu
+        if [ "$(workspaces.dependency-track-credentials.bound)" != "true" ]; then
+          echo "dependency-track-credentials workspace is not bound; provide a secret to upload the SBOM" >&2
+          exit 1
+        fi
         apk add --no-cache curl >/dev/null
         api_key="$(cat $(workspaces.dependency-track-credentials.path)/api-key)"
         curl --fail --silent --show-error --max-time 60 \
