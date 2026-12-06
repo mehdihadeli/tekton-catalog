@@ -59,11 +59,11 @@ All resources share one version. Each release publishes every task and pipeline 
 
 | Bundle | Contents | Reference |
 | --- | --- | --- |
-| `pipelines/dotnet-ci:0.3.1` | `dotnet-ci` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-ci:0.3.1` |
-| `pipelines/dotnet-cd:0.3.1` | `dotnet-cd` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-cd:0.3.1` |
-| `tasks/<name>:0.3.1` | Each task under `tasks/` | `ghcr.io/mehdihadeli/tekton-catalog/tasks/<name>:0.3.1` |
+| `pipelines/dotnet-ci:0.3.2` | `dotnet-ci` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-ci:0.3.2` |
+| `pipelines/dotnet-cd:0.3.2` | `dotnet-cd` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-cd:0.3.2` |
+| `tasks/<name>:0.3.2` | Each task under `tasks/` | `ghcr.io/mehdihadeli/tekton-catalog/tasks/<name>:0.3.2` |
 
-The `0.3.1` release is the current lockstep release. It is the first release where `dotnet-ci` and `dotnet-cd` need no git resolver, and it fixes optional workspaces on `cosign-sign` and `dependency-track-upload`. The `0.2.1` release still references the git resolver for the ten upstream tasks listed above.
+The `0.3.2` release is the current lockstep release. It runs every task in `dotnet-ci` strictly in order, shares a NuGet package cache inside the workspace so `--no-restore` steps can find packages restored by `dotnet-restore`, and uses a tag instead of a digest for the `kube-linter` image that containerd could not unpack. The `0.3.1` release made `cosign-sign` and `dependency-track-upload` workspaces optional. The `0.2.1` release still references the git resolver for the ten upstream tasks listed above.
 
 The upstream `git-clone` task is consumed directly from `ghcr.io/tektoncd/catalog/upstream/tasks/git-clone:0.9`.
 

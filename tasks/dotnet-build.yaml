@@ -26,6 +26,8 @@ spec:
           value: $(params.configuration)
         - name: DOTNET_CLI_TELEMETRY_OPTOUT
           value: "1"
+        - name: NUGET_PACKAGES
+          value: $(workspaces.source.path)/.nuget-packages
       script: |
         #!/usr/bin/env bash
         set -euo pipefail

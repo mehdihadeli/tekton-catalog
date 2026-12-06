@@ -51,7 +51,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-verify:0.3.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-verify:0.3.2
           - name: name
             value: cosign-verify
           - name: kind
@@ -86,7 +86,7 @@ spec:
           workspace: app-source
 
     - name: fetch-gitops-repository
-      runAfter: [verify-signature]
+      runAfter: [fetch-app-repository]
       taskRef:
         resolver: bundles
         params:
@@ -111,7 +111,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/gitops-promote:0.3.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/gitops-promote:0.3.2
           - name: name
             value: gitops-promote
           - name: kind
@@ -139,7 +139,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/argocd-task-sync-and-wait:0.3.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/argocd-task-sync-and-wait:0.3.2
           - name: name
             value: argocd-task-sync-and-wait
           - name: kind
@@ -158,7 +158,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/curl:0.3.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/curl:0.3.2
           - name: name
             value: curl
           - name: kind
@@ -180,7 +180,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/k6-load:0.3.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/k6-load:0.3.2
           - name: name
             value: k6-load
           - name: kind
@@ -206,7 +206,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/zap-baseline:0.3.1
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/zap-baseline:0.3.2
           - name: name
             value: zap-baseline
           - name: kind
