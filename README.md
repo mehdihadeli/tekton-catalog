@@ -49,11 +49,11 @@ All resources share one version. Each release publishes every task and pipeline 
 
 | Bundle | Contents | Reference |
 | --- | --- | --- |
-| `pipelines/dotnet-ci:0.2.0` | `dotnet-ci` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-ci:0.2.0` |
-| `pipelines/dotnet-cd:0.2.0` | `dotnet-cd` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-cd:0.2.0` |
-| `tasks/<name>:0.2.0` | Each task under `tasks/` | `ghcr.io/mehdihadeli/tekton-catalog/tasks/<name>:0.2.0` |
+| `pipelines/dotnet-ci:0.2.1` | `dotnet-ci` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-ci:0.2.1` |
+| `pipelines/dotnet-cd:0.2.1` | `dotnet-cd` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-cd:0.2.1` |
+| `tasks/<name>:0.2.1` | Each task under `tasks/` | `ghcr.io/mehdihadeli/tekton-catalog/tasks/<name>:0.2.1` |
 
-The `0.2.0` version is not published yet. The `0.1.0` tag still exists and references the old `dotnet-build` and `dotnet-ci` bundles.
+The `0.2.1` release is the current lockstep release. The `0.1.0` tag still exists and references the old `dotnet-build` and `dotnet-ci` bundles.
 
 The upstream `git-clone` task is consumed directly from `ghcr.io/tektoncd/catalog/upstream/tasks/git-clone:0.9`.
 

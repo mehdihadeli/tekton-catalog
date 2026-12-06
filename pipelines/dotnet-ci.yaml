@@ -31,6 +31,10 @@ spec:
     - name: sdk-image
       type: string
       default: mcr.microsoft.com/dotnet/sdk:10.0
+    - name: image-tls-verify
+      type: string
+      default: "true"
+      description: Set to "false" only for plain-HTTP local registries such as a k3d registry
     - name: enable-sonar
       type: string
       default: "false"
@@ -127,7 +131,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/semgrep:0.2.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/semgrep:0.2.1
           - name: name
             value: semgrep
           - name: kind
@@ -186,7 +190,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/calculate-version:0.2.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/calculate-version:0.2.1
           - name: name
             value: calculate-version
           - name: kind
@@ -207,7 +211,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-restore:0.2.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-restore:0.2.1
           - name: name
             value: dotnet-restore
           - name: kind
@@ -230,7 +234,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-format:0.2.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-format:0.2.1
           - name: name
             value: dotnet-format
           - name: kind
@@ -253,7 +257,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-build:0.2.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-build:0.2.1
           - name: name
             value: dotnet-build
           - name: kind
@@ -276,7 +280,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-test:0.2.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-test:0.2.1
           - name: name
             value: dotnet-test
           - name: kind
@@ -299,7 +303,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-publish:0.2.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-publish:0.2.1
           - name: name
             value: dotnet-publish
           - name: kind
@@ -416,7 +420,7 @@ spec:
         - name: CONTEXT
           value: .
         - name: TLSVERIFY
-          value: "true"
+          value: $(params.image-tls-verify)
       workspaces:
         - name: source
           workspace: shared-workspace
@@ -461,7 +465,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-sign:0.2.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-sign:0.2.1
           - name: name
             value: cosign-sign
           - name: kind
@@ -485,7 +489,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dependency-track-upload:0.2.0
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dependency-track-upload:0.2.1
           - name: name
             value: dependency-track-upload
           - name: kind
