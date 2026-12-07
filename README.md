@@ -59,11 +59,11 @@ All resources share one version. Each release publishes every task and pipeline 
 
 | Bundle | Contents | Reference |
 | --- | --- | --- |
-| `pipelines/dotnet-ci:0.3.4` | `dotnet-ci` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-ci:0.3.4` |
-| `pipelines/dotnet-cd:0.3.4` | `dotnet-cd` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-cd:0.3.4` |
-| `tasks/<name>:0.3.4` | Each task under `tasks/` | `ghcr.io/mehdihadeli/tekton-catalog/tasks/<name>:0.3.4` |
+| `pipelines/dotnet-ci:0.3.5` | `dotnet-ci` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-ci:0.3.5` |
+| `pipelines/dotnet-cd:0.3.5` | `dotnet-cd` pipeline | `ghcr.io/mehdihadeli/tekton-catalog/pipelines/dotnet-cd:0.3.5` |
+| `tasks/<name>:0.3.5` | Each task under `tasks/` | `ghcr.io/mehdihadeli/tekton-catalog/tasks/<name>:0.3.5` |
 
-The `0.3.4` release is the current lockstep release. It calls `kube-linter` by its absolute path (`/kube-linter`), because the stackrox image does not put the binary on the step's PATH. The `0.3.3` release fixes gitleaks by creating the report directory before the scan, so a clean scan no longer fails. The `0.3.2` release runs every task in `dotnet-ci` strictly in order, shares a NuGet package cache inside the workspace so `--no-restore` steps can find packages restored by `dotnet-restore`, and uses a tag instead of a digest for the `kube-linter` image that containerd could not unpack. The `0.3.1` release made `cosign-sign` and `dependency-track-upload` workspaces optional. The `0.2.1` release still references the git resolver for the ten upstream tasks listed above.
+The `0.3.5` release is the current lockstep release. `dotnet-restore` takes an `extra-projects` array, and `dotnet-ci` uses it to restore `tests/dotnet-tekton-sample.Tests.csproj`. Without that, `dotnet-test` runs with `--no-restore` and fails with NETSDK1004 because the test project's `project.assets.json` was never generated. The `0.3.4` release calls `kube-linter` by its absolute path (`/kube-linter`), because the stackrox image does not put the binary on the step's PATH. The `0.3.3` release fixes gitleaks by creating the report directory before the scan, so a clean scan no longer fails. The `0.3.2` release runs every task in `dotnet-ci` strictly in order, shares a NuGet package cache inside the workspace so `--no-restore` steps can find packages restored by `dotnet-restore`, and uses a tag instead of a digest for the `kube-linter` image that containerd could not unpack. The `0.3.1` release made `cosign-sign` and `dependency-track-upload` workspaces optional. The `0.2.1` release still references the git resolver for the ten upstream tasks listed above.
 
 The upstream `git-clone` task is consumed directly from `ghcr.io/tektoncd/catalog/upstream/tasks/git-clone:0.9`.
 
