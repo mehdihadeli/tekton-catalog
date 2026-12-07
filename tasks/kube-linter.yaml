@@ -85,6 +85,6 @@ spec:
             set -- "$@" --exclude "$(params.excludelist)"
           fi
         fi
-        exec kube-linter "$@"
+        exec /kube-linter "$@"
       args:
         - $(params.args[*])
