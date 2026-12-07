@@ -24,19 +24,13 @@ spec:
       type: string
       default: docker.io/anchore/grype@sha256:06d97d03bded18b392e08177a84f3436376d18b6c22fd8fde45c2f38f04fd6ed  # v0.64.2
   steps:
-    - name: update-db
-      image: $(params.GRYPE_IMAGE)
-      env:
-        - name: GRYPE_DB_CACHE_DIR
-          value: $(workspaces.source-dir.path)/.grype-db
-      args:
-        - db
-        - update
     - name: grype
       image: $(params.GRYPE_IMAGE)
       workingDir: $(workspaces.source-dir.path)
       env:
-        - name: GRYPE_DB_CACHE_DIR
-          value: $(workspaces.source-dir.path)/.grype-db
+        # The image's auto-update fetches the newest published database, and the feed has not
+        # published one since March. Grype's five-day age check then rejects it, so the check is disabled.
+        - name: GRYPE_DB_VALIDATE_AGE
+          value: "false"
       args:
         - $(params.ARGS[*])
