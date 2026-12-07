@@ -26,11 +26,17 @@ spec:
   steps:
     - name: update-db
       image: $(params.GRYPE_IMAGE)
+      env:
+        - name: GRYPE_DB_CACHE_DIR
+          value: $(workspaces.source-dir.path)/.grype-db
       args:
         - db
         - update
     - name: grype
       image: $(params.GRYPE_IMAGE)
       workingDir: $(workspaces.source-dir.path)
+      env:
+        - name: GRYPE_DB_CACHE_DIR
+          value: $(workspaces.source-dir.path)/.grype-db
       args:
         - $(params.ARGS[*])

@@ -110,7 +110,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/gitleaks:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/gitleaks:0.3.8
           - name: name
             value: gitleaks
           - name: kind
@@ -133,7 +133,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/semgrep:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/semgrep:0.3.8
           - name: name
             value: semgrep
           - name: kind
@@ -154,7 +154,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/hadolint:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/hadolint:0.3.8
           - name: name
             value: hadolint
           - name: kind
@@ -175,7 +175,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/kube-linter:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/kube-linter:0.3.8
           - name: name
             value: kube-linter
           - name: kind
@@ -196,7 +196,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/calculate-version:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/calculate-version:0.3.8
           - name: name
             value: calculate-version
           - name: kind
@@ -217,7 +217,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-restore:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-restore:0.3.8
           - name: name
             value: dotnet-restore
           - name: kind
@@ -242,7 +242,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-format:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-format:0.3.8
           - name: name
             value: dotnet-format
           - name: kind
@@ -265,7 +265,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-build:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-build:0.3.8
           - name: name
             value: dotnet-build
           - name: kind
@@ -288,7 +288,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-test:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-test:0.3.8
           - name: name
             value: dotnet-test
           - name: kind
@@ -311,7 +311,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-publish:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dotnet-publish:0.3.8
           - name: name
             value: dotnet-publish
           - name: kind
@@ -338,7 +338,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/sonarqube-scanner:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/sonarqube-scanner:0.3.8
           - name: name
             value: sonarqube-scanner
           - name: kind
@@ -367,7 +367,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/syft:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/syft:0.3.8
           - name: name
             value: syft
           - name: kind
@@ -391,7 +391,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/grype:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/grype:0.3.8
           - name: name
             value: grype
           - name: kind
@@ -415,7 +415,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/buildah:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/buildah:0.3.8
           - name: name
             value: buildah
           - name: kind
@@ -444,7 +444,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/trivy-scanner:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/trivy-scanner:0.3.8
           - name: name
             value: trivy-scanner
           - name: kind
@@ -477,7 +477,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-sign:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/cosign-sign:0.3.8
           - name: name
             value: cosign-sign
           - name: kind
@@ -501,7 +501,7 @@ spec:
         resolver: bundles
         params:
           - name: bundle
-            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dependency-track-upload:0.3.7
+            value: ghcr.io/mehdihadeli/tekton-catalog/tasks/dependency-track-upload:0.3.8
           - name: name
             value: dependency-track-upload
           - name: kind
