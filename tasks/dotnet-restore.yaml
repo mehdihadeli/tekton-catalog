@@ -13,9 +13,9 @@ spec:
       description: Directory containing the project or solution
       default: .
     - name: extra-projects
-      type: array
-      description: Additional project files, relative to the source workspace, that are not part of the directory's solution (for example a test project).
-      default: []
+      type: string
+      description: Space-separated project files, relative to the source workspace, that are not part of the directory's solution (for example a test project).
+      default: ""
   workspaces:
     - name: source
   steps:
@@ -31,6 +31,6 @@ spec:
         #!/usr/bin/env bash
         set -euo pipefail
         dotnet restore --locked-mode
-        for project in $(params.extra-projects[*]); do
+        for project in $(params.extra-projects); do
           dotnet restore "$(workspaces.source.path)/$project" --locked-mode
         done
