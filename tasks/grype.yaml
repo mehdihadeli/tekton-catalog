@@ -24,6 +24,11 @@ spec:
       type: string
       default: docker.io/anchore/grype@sha256:06d97d03bded18b392e08177a84f3436376d18b6c22fd8fde45c2f38f04fd6ed  # v0.64.2
   steps:
+    - name: update-db
+      image: $(params.GRYPE_IMAGE)
+      args:
+        - db
+        - update
     - name: grype
       image: $(params.GRYPE_IMAGE)
       workingDir: $(workspaces.source-dir.path)
